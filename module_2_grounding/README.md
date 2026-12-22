@@ -477,9 +477,9 @@ cd loan-copilot   # корінь репозиторію
 
 ---
 
-## 10. Мапа слайдів Webinar 2 у `deck.html`
+## 10. Мапа слайдів Webinar 2 у `Loan_Copilot_Workshop.pptx`
 
-Слайди другого вебінару (формат: 2 години — теорія → практика → interactive) у `deck.html` за назвами слайдів:
+Слайди другого вебінару (формат: 2 години — теорія → практика → interactive) у `Loan_Copilot_Workshop.pptx` за назвами слайдів:
 
 1. **«W2 Agenda»** (`Webinar 2 · agenda`) — рамка модуля: Grounding (очі) + Tools (руки).
 2. **«W2 Theory»** (`Webinar 2 · Theory — grounding, tools, write-safety`) — 8 концептів: grounding ≠ RAG, tool = контракт, side-effect taxonomy, RBAC на межі tool, consent gate, LLM gateway, structured I/O, citation discipline.

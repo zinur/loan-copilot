@@ -1,6 +1,6 @@
 # Loan Copilot · Workshop code
 
-Repository для 4-тижневого воркшопу **AI-архітектор у фінансах**. Супроводжує слайд-deck воркшопу (`deck.html`).
+Repository для 4-тижневого воркшопу **AI-архітектор у фінансах**. Супроводжує слайд-deck воркшопу (`Loan_Copilot_Workshop.pptx`).
 
 ## Що ви побудуєте
 

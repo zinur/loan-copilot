@@ -10,7 +10,7 @@
 2. **[02-exercise.md](./02-exercise.md)** · **Практичне завдання W3:** побудова спрощеного LangGraph FSM (10 вузлів у референсі; канонічний 12-вузловий workflow з deck реалізовано в `codemie_demo/`), асинхронний HITL, відновлення після збоїв та Saga-компенсація.
 3. **[src/workflow_engine.py](./src/workflow_engine.py)** · **Референсний конвеєр на LangGraph:** скінченний автомат зі станом, що фіксується SQLite-чекпоінтером, паузи через `interrupt()`, умовним HITL-гейтом та відкатами Saga. Це навчальне спрощення, див. розділ «Відмінності від 12-вузлового workflow».
 4. **[tests/test_durable_workflow.py](./tests/test_durable_workflow.py)** · **Автоматичні тести надійності:** верифікація Happy Path, перевірка зупинки та відновлення в сірій зоні Tier C, перевірка дедуплікації вебхуків та сага-компенсації.
-5. **[Інтерактивна презентація (deck.html)](../deck.html)** · слайди «W3 Agenda», «W3 Theory», «State machine ≠ loop», «State Engines», «Workflow engine + AI rules», «Resilience & Saga», «W3 Use-case», «W3 · Where pauses?», «Human oversight design», «EU AI Act» зі спікер-нотатками.
+5. **Презентація (`Loan_Copilot_Workshop.pptx`)** · слайди «W3 Agenda», «W3 Theory», «State machine ≠ loop», «State Engines», «Workflow engine + AI rules», «Resilience & Saga», «W3 Use-case», «W3 · Where pauses?», «Human oversight design», «EU AI Act» зі спікер-нотатками.
 
 ---
 

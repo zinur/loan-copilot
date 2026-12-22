@@ -15,7 +15,7 @@
 5. **[src/cost_model.py](./src/cost_model.py)** · **FinOps-модель воронки витрат (довідково, до теорії W4; у практичне завдання не входить):** розрахунок full-case cost (~$0.47) та incremental AI cost (~$0.01) на PB scale 14 000 заявок/день (consumer loans) з урахуванням Prompt Caching (усі числа — модельні припущення).
 6. **[src/run_eval.py](./src/run_eval.py)** · **Runner оцінювання (придатний для CI/CD; інтеграція поза скоупом):** режим `fixtures` (за замовчуванням): реальний пошук контексту (W2), три позначені відповіді на QA-004, Quality Gate; режим `--mode workflow`: golden set через CodeMie workflow (`src/workflow_client.py`, `codemie_demo/policy_qa_workflow.yaml`), експорт трейсів і оцінок у Langfuse (`src/langfuse_export.py`). Код виходу 1 при BLOCKED.
 7. **[tests/test_eval_pipeline.py](./tests/test_eval_pipeline.py)** · **Автоматичні юніт-тести:** 6 тестів для перевірки метрик, виявлення PII, персистенції ранів та FinOps-розрахунків.
-8. **[Інтерактивна презентація (deck.html)](../deck.html)** · Слайди «W4 Agenda», «W4 Theory», «Metric families», «Eval Architecture», «GenAI Observability», «FinOps & Economics», «Adversarial Security», «AI-specific hardening», «W4 Use-case», «CI/CD Eval & Langfuse», «Prompt & agent governance» із детальним архітектурним розбором.
+8. **Презентація (`Loan_Copilot_Workshop.pptx`)** · Слайди «W4 Agenda», «W4 Theory», «Metric families», «Eval Architecture», «GenAI Observability», «FinOps & Economics», «Adversarial Security», «AI-specific hardening», «W4 Use-case», «CI/CD Eval & Langfuse», «Prompt & agent governance» із детальним архітектурним розбором.
 
 ---
 
