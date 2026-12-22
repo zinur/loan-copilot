@@ -14,6 +14,17 @@ ContractAgent додаєте самостійно в домашній лабі. 
 «A2A contract», «Scenario», «Loan journey»); live-демо у CodeMie
 відповідає частині практики «Loan journey» (`codemie_demo/`).
 
+## Формат: два треки
+
+- **Track A · Architecture (обов'язковий):** C4 Context, ADR, `architecture.md` — див. [`architect_task.md`](../../architect_task.md). Код не потрібен.
+- **Track B · Python PoC (опційно):** цей модуль, steps 1–5 нижче.
+
+Склад ролей єдиний для всього курсу: Intake, KYC, CreditHistory, Underwriter, Pricing, Contract, Compliance (+ Orchestrator).
+
+## Зв'язок із лекціями SA-треку
+
+Для кожного агента й tool: що детерміновано, а що LLM (сесія 1) · поверхні атак та межі довіри (2) · чия ідентичність і права на задачу (3) · доступ до Core/бюро через фасад з ідемпотентністю (4).
+
 ## Prerequisites
 
 - Python 3.11+ встановлений

@@ -15,7 +15,7 @@ llm_gateway:
   primary:
     provider: dial  # EPAM Delivery InnovAtion Lab — on-prem private LLM gateway
     endpoint: https://dial.<pb-internal>/v1
-    data_residency: UA  # або EU — узгоджено з CISO
+    data_residency: UA  # або EU — узгоджено зі службою ІБ
     data_retention: zero  # DPA підписаний: ніяких training logs
     # Усі ціни нижче — ілюстративні (модельне припущення), не прайс провайдера.
     models:

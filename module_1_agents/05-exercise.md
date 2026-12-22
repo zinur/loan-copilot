@@ -4,6 +4,8 @@
 > 🤖 **Vibe-code OK** — Claude Code / Cursor / Windsurf / CodeMie Code — ваш вибір; на вебінарі ми показуємо implementation у CodeMie, вдома ви відтворюєте.
 > 🎯 Мета: власноруч пройти шлях від теорії до робочого коду, щоб вміти пояснити й захистити архітектурне рішення.
 
+> **Track B (опційно).** Обов'язкова частина воркшопу — Track A (`architect_task.md`). Ця лаба — для тих, хто хоче код.
+
 ## Learning objective
 
 Самостійно побудувати наступного agent'а — **ContractAgent** (поряд із 4
@@ -24,7 +26,7 @@
   форматування таблиці — це робить детермінований template: Jinja або
   Python `str.format`; Jinja не входить у `requirements.txt`, додайте за потреби).
 - Повертати `AgentResponse` з `next_action="handoff"`,
-  `handoff_to="ComplianceAgent"`, `data={"contract_text": "..."}`.
+  `handoff_to="ComplianceAgent"` (це запит до Orchestrator; сам specialist ComplianceAgent не викликає), `data={"contract_text": "..."}`.
 
 ### 2. Розширте `route()` в `orchestrator.py`
 
