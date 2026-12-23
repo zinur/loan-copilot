@@ -41,24 +41,36 @@ INTAKE_SYSTEM = """\
 """
 
 
-def intake_turn(user_message: str, state: dict) -> AgentResponse:
-    """Один turn Intake agent'а."""
+def intake_turn(
+    user_message: str, state: dict, history: list[dict] | None = None
+) -> AgentResponse:
+    """Один turn Intake agent'а.
+
+    `history` — попередні turn'и розмови (OpenAI-стиль: role user/assistant).
+    Без history модель бачить лише останнє повідомлення й щоразу
+    перепитує вже відомі поля.
+    """
     messages = [
         {"role": "system", "content": INTAKE_SYSTEM},
         {
             "role": "system",
             "content": f"Current collected state: {json.dumps(state, ensure_ascii=False)}",
         },
+        *(history or []),
         {"role": "user", "content": user_message},
     ]
     result = chat(messages)
 
     text = result.content.strip()
+    # Деякі моделі загортають JSON у ```json ... ```
+    candidate = text
+    if candidate.startswith("```"):
+        candidate = candidate.strip("`").removeprefix("json").strip()
 
     # Детекція структурованого завершення
-    if text.startswith("{"):
+    if candidate.startswith("{"):
         try:
-            payload = json.loads(text)
+            payload = json.loads(candidate)
             if payload.get("status") == "complete":
                 return AgentResponse(
                     agent="IntakeAgent",
@@ -81,6 +93,7 @@ def _repl() -> None:
     """Інтерактивний чат з Intake agent'ом."""
     print("IntakeAgent REPL. Напишіть 'exit' для виходу.\n")
     state: dict = {}
+    history: list[dict] = []
     while True:
         try:
             user = input("You: ").strip()
@@ -91,7 +104,9 @@ def _repl() -> None:
             break
         if not user:
             continue
-        response = intake_turn(user, state)
+        response = intake_turn(user, state, history)
+        history.append({"role": "user", "content": user})
+        history.append({"role": "assistant", "content": response.content})
         print(f"\nAgent: {response.content}\n")
         if response.next_action == "handoff":
             print(f"[handoff → {response.handoff_to}]")
