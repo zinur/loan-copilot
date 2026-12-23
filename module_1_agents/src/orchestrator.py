@@ -81,28 +81,50 @@ def credit_history_agent(state: Application, user_msg: str) -> AgentResponse:
     )
 
 
-def underwriter_agent(state: Application, user_msg: str) -> AgentResponse:
-    """Policy decision за simple rule-based thresholds.
+MONTHLY_RATE = Decimal("0.015")  # місячна ставка для розрахунку платежу; фіксована для демо
 
-    Underwriter — детермінована математика (PTI, пороги), НЕ LLM-виклик, бо
-    правила формалізовані. У W2 LLM може лише пояснювати рішення з опорою на
-    SOP (Standard Operating Procedure), але не приймати його. Пороги тут
-    спрощені й ілюстративні (модельне припущення) і відрізняються від
-    CodeMie-prompt'а `ws_underwriter.prompt.md`.
+# Політика Underwriter (по порядку; перше співпадіння). Та сама, що в
+# `codemie_demo/ws_underwriter.prompt.md`. Пороги й ставки — ілюстративні
+# (модельне припущення для demo), не реальна політика банку.
+#   (min_score, max_pti, decision, rate_apr)
+POLICY: list[tuple[int, Decimal, str, Decimal]] = [
+    (750, Decimal("0.35"), "approve", Decimal("15.9")),
+    (650, Decimal("0.45"), "approve", Decimal("18.5")),
+    (550, Decimal("0.50"), "manual_review", Decimal("24.0")),
+]
+
+
+def _monthly_payment(amount: Decimal, term_months: int) -> Decimal:
+    """Ануїтетний платіж: amount * r(1+r)^n / ((1+r)^n - 1)."""
+    growth = (1 + MONTHLY_RATE) ** term_months
+    return amount * MONTHLY_RATE * growth / (growth - 1)
+
+
+def underwriter_agent(state: Application, user_msg: str) -> AgentResponse:
+    """Policy decision за таблицею POLICY (детермінована математика, НЕ LLM).
+
+    Рахує PTI = ануїтетний платіж / дохід і застосовує перше правило, що
+    співпало. У W1 Underwriter заодно повертає `rate_apr` з таблиці; окремий
+    агент Pricing (ставка й графік платежів за tier) відокремлюється пізніше
+    (див. вправу в 04-orchestrator.md). У W2 LLM може лише пояснювати
+    рішення з опорою на SOP (Standard Operating Procedure), але не
+    приймати його.
     """
     score = state.credit_score or 0
     income = state.applicant.monthly_income
-    amount = state.request.amount
-    pti = (amount / Decimal(state.request.term_months)) / income if income else Decimal("99")
+    payment = _monthly_payment(state.request.amount, state.request.term_months)
+    pti = payment / income if income else Decimal("99")
 
-    if score >= 700 and pti < Decimal("0.5"):
-        decision, rate = "approve", Decimal("18.5")
-    elif score < 600 or pti >= Decimal("0.5"):
-        decision, rate = "decline", None
+    decision, rate, rule = "decline", None, 4
+    if pti > 1:
+        decision, rule = "manual_review", 0  # PTI > 1.0 — підозра на помилку розрахунку
     else:
-        decision, rate = "manual_review", None
+        for i, (min_score, max_pti, dec, apr) in enumerate(POLICY, start=1):
+            if score >= min_score and pti <= max_pti:
+                decision, rate, rule = dec, apr, i
+                break
 
-    text = f"Decision: {decision}" + (f", APR {rate}%" if rate else "")
+    text = f"Decision: {decision}" + (f", APR {rate}%" if rate else "") + f" (PTI {pti:.2f}, rule {rule})"
     return AgentResponse(
         agent="UnderwriterAgent",
         content=text,
@@ -210,7 +232,7 @@ def _demo() -> None:
 
     # Decline
     print("\n" + "=" * 60)
-    print("--- CASE 3: low score (580) ---")
+    print("--- CASE 3: grey zone (score 580 → manual_review) ---")
     low = SAMPLE_APPLICATION.model_copy(deep=True)
     low.applicant.tax_id = "9876543210"
     final, _ = run_flow(low)

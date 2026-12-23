@@ -37,6 +37,12 @@ schemas формують контракти між ними.
 | 6 | **Contract** | Генерація контракту за template | Loan ops |
 | 7 | **Compliance** | Final review перед e-sign | Compliance (sign-off) |
 
+> **Примітка про Pricing.** У W1 (Python і CodeMie) ставку `rate_apr` за
+> таблицею політики повертає Underwriter, а агентів Pricing і Compliance
+> у коді ще немає: Pricing винесете в окрему роль у вправі з
+> [04-orchestrator.md](./04-orchestrator.md), Contract — у
+> [05-exercise.md](./05-exercise.md).
+
 **Над ними — Orchestrator.** Не agent у строгому сенсі, а state machine,
 що володіє станом заявки. Routing — або deterministic switch (preferred
 для банку; так у Python-версії), або LLM з `temperature=0` (так у
@@ -352,7 +358,7 @@ term_months, credit_score.
   "rate_apr": 18.5,
   "pti": 0.38,
   "rule_matched": 2,
-  "reason": "score=720, PTI=0.38 within tier B"
+  "reason": "score=720, PTI=0.38 rule 2"
 }
 
 Жорсткі обмеження:

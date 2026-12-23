@@ -40,6 +40,7 @@ ContractAgent додаєте самостійно в домашній лабі. 
 3. [03-first-agent.md](./03-first-agent.md) · перший agent (Intake)
 4. [04-orchestrator.md](./04-orchestrator.md) · supervisor + routing
 5. [05-exercise.md](./05-exercise.md) · ваша лаба
+6. [05-codemie.md](./05-codemie.md) · демо на платформі (run-sheet фасилітатора, опційно)
 
 ## Виконуваний код
 

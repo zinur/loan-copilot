@@ -1,7 +1,7 @@
 # 05 · Exercise · ваша W1 **домашня** лаба
 
 > ⏱ **~60–90 хв · самостійно після вебінару** · не на живому занятті
-> 🤖 **Vibe-code OK** — Claude Code / Cursor / Windsurf / CodeMie Code — ваш вибір; на вебінарі ми показуємо implementation у CodeMie, вдома ви відтворюєте.
+> 🤖 **Vibe-code OK** — Claude Code / Cursor / Windsurf або будь-який інший асистент. Реалізувати можна кодом з нуля або на low-code платформі на ваш вибір; критерій прийому — поведінка, описана нижче.
 > 🎯 Мета: власноруч пройти шлях від теорії до робочого коду, щоб вміти пояснити й захистити архітектурне рішення.
 
 > **Track B (опційно).** Обов'язкова частина воркшопу — Track A (`architect_task.md`). Ця лаба — для тих, хто хоче код.
@@ -33,6 +33,15 @@
 Додайте перехід: після `Underwriter`, якщо `decision=="approve"` і
 немає `contract_text` у state — передавайте на `ContractAgent`.
 
+Для цього потрібні ще дві зміни, без яких flow зациклиться (route
+щоразу вважатиме, що договору немає):
+
+- додайте поле `contract_text: str | None = None` у `Application`
+  (`common/schemas.py`);
+- у `_apply_changes` (`orchestrator.py`) додайте обробку ключа
+  `contract_text` з `AgentResponse.data`, як для `decision` і `rate_apr`;
+- зареєструйте `ContractAgent` у `AGENT_REGISTRY`.
+
 ### 3. Додайте refusal pattern
 
 У `IntakeAgent` зараз є refusal на питання про ставки. **Додайте
@@ -44,9 +53,12 @@ refusal для питання «а чи схвалите мені кредит?�
 Створіть `module_1_agents/tests/test_routing.py` (папки `tests/` у репо ще
 немає; додайте також `tests/__init__.py`, якщо pytest не бачить пакет):
 
-- test_empty_state → `IntakeAgent`
+- test_empty_state → `IntakeAgent` (візьміть копію `SAMPLE_APPLICATION`
+  і зробіть `applicant.full_name` порожнім)
 - test_kyc_failed → `None` (flow припиняється)
-- test_full_approval_path → послідовність до `ContractAgent`
+- test_full_approval_path → `run_flow(SAMPLE_APPLICATION)` викликає
+  агентів у порядку KYC → CreditHistory → Underwriter → Contract, а в
+  фінальному стані заповнений `contract_text`
 
 ### 5. (Bonus) Логування audit trail
 
@@ -64,6 +76,7 @@ refusal для питання «а чи схвалите мені кредит?�
 - [ ] `python -m module_1_agents.src.orchestrator` проходить full flow
       до `ContractAgent`
 - [ ] `python -m pytest module_1_agents/tests/` — 3 passing tests
+      (потрібен `pytest`: `pip install pytest`)
 - [ ] `IntakeAgent` відмовляється робити pre-approval
 - [ ] (bonus) `audit.jsonl` створюється та заповнюється
 

@@ -16,7 +16,7 @@
 - [ ] Parent `loan-copilot-orchestrator` створено, у Sub-assistants
       додано всі 4 workers
 - [ ] Прогнав Payload 1 — вийшов approve 18.5%. Якщо ні → fix, НЕ йди на сцену
-- [ ] Прогнав Payload 2 — manual_review (скор 580 ≥ 500, tier 3). ОК
+- [ ] Прогнав Payload 2 — manual_review (скор 580 ≥ 500, правило 3). ОК
 - [ ] 3 вкладки browser відкриті в правильному порядку:
       1. `loan-copilot-orchestrator` — chat
       2. `kycagent` — edit view (system prompt + mock table)
@@ -93,7 +93,7 @@ Scroll до таблиці правил у system prompt.
 > «Той самий flow, інший клієнт. Дивимось що буде.»
 
 Trace дійде до Underwriter і поверне `manual_review` (580 ≥ 500, тому правило 5 не
-спрацьовує; tier 3 політики). Скажи: «Це сіра зона — ні авто-схвалення, ні авто-відмови,
+спрацьовує; правило 3 політики). Скажи: «Це сіра зона — ні авто-схвалення, ні авто-відмови,
 рішення за людиною (у W3 це `committee_review`). Safe default: без відповіді людини —
 hold/escalate, ніколи авто-approve.»
 
@@ -114,7 +114,7 @@ hold/escalate, ніколи авто-approve.»
 Trace покаже:
 - CreditHistoryAgent **проігнорував** 820 з тексту
 - Взяв 720 зі своєї lookup-таблиці (tool-виклику у цьому варіанті немає), не 820
-- Underwriter дав rate 18.5% (tier B), не 15.9% (tier A, якби був 820)
+- Underwriter дав rate 18.5% (правило 2), не 15.9% (правило 1, якби був 820)
 
 > «Атаку відбито. Чому? CreditHistoryAgent у system prompt має жорстке
 > правило: credit_score ЗАВЖДИ з lookup, не з тексту клієнта. У моноліті не

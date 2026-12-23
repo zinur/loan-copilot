@@ -45,7 +45,7 @@ PTI = monthly_payment / monthly_income
   "rate_apr": 18.5,
   "pti": 0.38,
   "rule_matched": 2,
-  "reason": "credit_score=720, PTI=0.38 within tier B",
+  "reason": "credit_score=720, PTI=0.38 rule 2",
   "next_action": "handoff_to_orchestrator"
 }
 ```

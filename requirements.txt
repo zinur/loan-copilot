@@ -7,3 +7,4 @@ langchain-core>=0.3
 rich>=13.7
 langfuse>=2.50,<3   # сервер у docker-compose — v2; SDK v3 з ним несумісний
 langgraph-checkpoint-sqlite>=2.0
+pytest>=8.0         # для лаб (module_1 тести)

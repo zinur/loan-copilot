@@ -36,15 +36,15 @@ Email: maria@example.com
 [step 2] rule=2 → handoff wsKYCAgent          (kyc_passed=true)
 [step 3] rule=4 → handoff wsCreditHistoryAgent (credit_score=580)
 [step 4] rule=6 → handoff wsUnderwriterAgent   (580 ≥ 500 → правило 5 НЕ спрацьовує)
-[final]  decision=manual_review, rate_apr=24.0% (tier 3: score ≥ 550, PTI ≈ 0.21 ≤ 0.50)
+[final]  decision=manual_review, rate_apr=24.0% (правило 3: score ≥ 550, PTI ≈ 0.21 ≤ 0.50)
 ```
 
 **Що показати аудиторії:** скор 580 потрапляє в «сіру зону» (аналог
 band C / `committee_review` зі слайда «Loan journey»): це не авто-відмова і не
 авто-схвалення, а передача людині. Правило 5 (score < 500 → decline) на цих
 mock-даних не демонструється — для нього потрібен ІПН зі скором < 500
-(модельне припущення: пороги ілюстративні). Python-версія для 580 дає `decline`
-(спрощені пороги) — не плутайте з CodeMie.
+(модельне припущення: пороги ілюстративні). Python-версія дає той самий
+результат (`manual_review`, 24.0%).
 
 ## Payload 3 — Decline по KYC (sanctions)
 
