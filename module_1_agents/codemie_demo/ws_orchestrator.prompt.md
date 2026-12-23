@@ -30,7 +30,6 @@ sub-assistant'у.
 
 ```json
 {
-  "application_id": "LC-...",
   "intake_complete": false,
   "kyc_passed": null,
   "credit_score": null,
@@ -38,6 +37,9 @@ sub-assistant'у.
   "rate_apr": null
 }
 ```
+
+Номера заявки (`application_id`) у демо немає — не вигадуй його і не
+додавай у state чи в reasoning-трек.
 
 ## Правила routing (застосовувати по порядку, перше співпало = обрано)
 

@@ -3,11 +3,21 @@
 Містить 4 agent'и W1: Intake, KYC, CreditHistory, Underwriter.
 ContractAgent + Compliance додаєте у вправі 06-exercise.
 
-Запуск демо з моками:
+Запуск демо з моками (без LLM):
     python -m module_1_agents.src.orchestrator
 
-У цьому прикладі intake симулюється seed-даними (не REPL), щоб
-побачити повний flow автоматично.
+Ті самі 3 mock-кейси, але з LLM (потрібен .env):
+    python -m module_1_agents.src.orchestrator --llm
+      · LLM витягує заявку з вільного тексту клієнта (замість seed-даних)
+      · LLM обирає наступного agent'а (routing); відповідь звіряється з
+        детермінованим route() — розбіжність логується й береться route()
+
+Запуск з LLM-Intake (чат з клієнтом, потім детермінований flow):
+    python -m module_1_agents.src.orchestrator --live
+
+У mock-режимі intake симулюється seed-даними, щоб побачити повний flow
+автоматично. У --live режимі Intake — справжній LLM (потрібен .env).
+KYC / CreditHistory / Underwriter і routing лишаються детермінованими.
 """
 
 from __future__ import annotations
@@ -209,6 +219,177 @@ def run_flow(initial: Application, verbose: bool = True) -> tuple[Application, l
     return state, log
 
 
+# ─────────────────────────── live (LLM Intake) ───────────────────────────
+
+
+def _application_from_intake(collected: dict) -> Application:
+    """Зібрані Intake'ом поля → Application (Pydantic валідує типи й межі)."""
+    return Application(
+        application_id="APP-LIVE",
+        applicant={
+            "full_name": collected["full_name"],
+            "tax_id": str(collected["tax_id"]),
+            "phone": collected["phone"],
+            "email": collected.get("email"),
+            "monthly_income": collected["monthly_income"],
+        },
+        request={
+            "amount": collected["amount"],
+            "term_months": collected["term_months"],
+            "purpose": collected["purpose"],
+        },
+    )
+
+
+def _live() -> None:
+    """LLM Intake (чат) → детермінований flow KYC → Credit → Underwriter."""
+    import json
+
+    from module_1_agents.src.intake_agent import intake_turn  # lazy: потрібен .env
+
+    print("Loan Copilot · live. LLM збирає заявку; решта — детерміновано. 'exit' для виходу.\n")
+    history: list[dict] = []
+    while True:
+        try:
+            user = input("You: ").strip()
+        except (EOFError, KeyboardInterrupt):
+            print()
+            return
+        if user.lower() in {"exit", "quit", ":q"}:
+            return
+        if not user:
+            continue
+        resp = intake_turn(user, {}, history)
+        history += [
+            {"role": "user", "content": user},
+            {"role": "assistant", "content": resp.content},
+        ]
+        if resp.next_action != "handoff":
+            print(f"\nAgent: {resp.content}\n")
+            continue
+        print(f"\n[IntakeAgent] collected: {json.dumps(resp.data['intake'], ensure_ascii=False)}")
+        try:
+            app = _application_from_intake(resp.data["intake"])
+        except Exception as e:  # LLM віддав некоректні дані — контракт не пропускає
+            print(f"[Orchestrator] intake дані не пройшли валідацію: {e}\n")
+            history.append({"role": "user", "content": f"Помилка валідації: {e}. Уточни у клієнта."})
+            continue
+        final, _ = run_flow(app)
+        print(f"\nFinal: decision={final.decision} rate_apr={final.rate_apr}")
+        return
+
+
+# ───────────────────── LLM на mock-кейсах (--llm) ─────────────────────
+
+ALLOWED_AGENTS = ["IntakeAgent", "KYCAgent", "CreditHistoryAgent", "UnderwriterAgent", "DONE"]
+
+EXTRACT_SYSTEM = (
+    "Витягни поля заявки з повідомлення клієнта. Поверни ТІЛЬКИ JSON з ключами: "
+    "full_name, tax_id (10 цифр, рядок), phone, email, monthly_income (число), "
+    "amount (число), term_months (ціле), purpose (consumer|auto|refinance). "
+    "Не вигадуй значень; якщо поля немає — null."
+)
+
+ROUTER_SYSTEM = (
+    "Ти Orchestrator кредитного конвеєра. За станом заявки обери НАСТУПНОГО agent'а. "
+    "Порядок: Intake (поки не заповнені ПІБ, ІПН, телефон, дохід) → KYC (kyc_passed=null) → "
+    "якщо kyc_passed=false — DONE → CreditHistory (credit_score=null) → "
+    "Underwriter (decision=null) → DONE. "
+    f"Відповідай ТІЛЬКИ одним словом з: {', '.join(ALLOWED_AGENTS)}."
+)
+
+# Вільний текст клієнта для кожного mock-кейсу (ІПН визначає mock-дані KYC/кредитного бюро)
+LLM_CASES = {
+    "CASE 1: happy path": "Мене звати Марія Коваленко, ІПН 1234567890, тел +380501234567, "
+    "maria@example.com. Дохід 35000 грн/міс. Хочу 150000 грн на 24 місяці, споживчий.",
+    "CASE 2: KYC fail": "Марія Коваленко, ІПН 5555555555, +380501234567, maria@example.com, "
+    "дохід 35000 грн на місяць. Потрібно 150000 грн на 24 міс, споживчий кредит.",
+    "CASE 3: grey zone": "Марія Коваленко, ІПН 9876543210, +380501234567, maria@example.com, "
+    "заробляю 35000 грн/міс. Кредит 150000 грн на 24 місяці, споживчий.",
+}
+
+
+def _json_from(text: str) -> dict:
+    import json
+
+    t = text.strip()
+    if t.startswith("```"):
+        t = t.strip("`").removeprefix("json").strip()
+    return json.loads(t)
+
+
+def _llm_intake(text: str) -> Application:
+    from common.llm_gateway import chat
+
+    r = chat([{"role": "system", "content": EXTRACT_SYSTEM}, {"role": "user", "content": text}])
+    return _application_from_intake(_json_from(r.content))
+
+
+def _state_brief(state: Application) -> str:
+    a = state.applicant
+    return (
+        f"intake_complete={_intake_complete(state)}, kyc_passed={state.kyc_passed}, "
+        f"credit_score={state.credit_score}, decision={state.decision}"
+    )
+
+
+def _llm_route(state: Application) -> str | None:
+    """LLM обирає наступного agent'а; route() — еталон і fallback."""
+    from common.llm_gateway import chat
+
+    expected = route(state)
+    r = chat(
+        [
+            {"role": "system", "content": ROUTER_SYSTEM},
+            {"role": "user", "content": _state_brief(state)},
+        ],
+        temperature=0,
+    )
+    answer = r.content.strip().strip("`\"'. ")
+    choice = None if answer == "DONE" else answer
+    if answer not in ALLOWED_AGENTS:
+        print(f"  [router] LLM повернув невідомого agent'а {answer!r} → fallback на route(): {expected}")
+        return expected
+    if choice != expected:
+        print(f"  [router] ⚠ LLM: {choice}, route(): {expected} → беремо route()")
+        return expected
+    print(f"  [router] LLM = route() = {choice}")
+    return choice
+
+
+def run_flow_llm(initial: Application) -> Application:
+    state = initial
+    while True:
+        next_agent = _llm_route(state)
+        if next_agent is None:
+            print(f"[Orchestrator] flow terminated · state.decision={state.decision}")
+            return state
+        print(f"[Orchestrator] → {next_agent}")
+        response = AGENT_REGISTRY[next_agent](state, user_msg="")
+        state = _apply_changes(state, response.data)
+        print(f"  {response.agent}: {response.content}")
+        if response.next_action == "escalate":
+            print("[Orchestrator] escalation · flow terminated")
+            return state
+
+
+def _demo_llm() -> None:
+    print("=" * 60)
+    print("Loan Copilot · W1 Orchestrator · LLM на mock-кейсах")
+    print("=" * 60)
+    for name, text in LLM_CASES.items():
+        print(f"\n--- {name} ---\nКлієнт: {text}")
+        try:
+            app = _llm_intake(text)
+        except Exception as e:
+            print(f"[Intake LLM] не вдалося отримати валідну заявку: {e}")
+            continue
+        print(f"[Intake LLM] → tax_id={app.applicant.tax_id}, income={app.applicant.monthly_income}, "
+              f"amount={app.request.amount}, term={app.request.term_months}")
+        final = run_flow_llm(app)
+        print(f"Final: kyc_passed={final.kyc_passed} decision={final.decision} rate_apr={final.rate_apr}")
+
+
 # ──────────────────────────────── demo ────────────────────────────────
 
 
@@ -240,4 +421,11 @@ def _demo() -> None:
 
 
 if __name__ == "__main__":
-    _demo()
+    import sys
+
+    if "--llm" in sys.argv:
+        _demo_llm()
+    elif "--live" in sys.argv:
+        _live()
+    else:
+        _demo()
