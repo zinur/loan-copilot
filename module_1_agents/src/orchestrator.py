@@ -1,7 +1,7 @@
 """Orchestrator · supervisor pattern · deterministic routing.
 
 Містить 4 agent'и W1: Intake, KYC, CreditHistory, Underwriter.
-ContractAgent + Compliance додаєте у вправі 05-exercise.
+ContractAgent + Compliance додаєте у вправі 06-exercise.
 
 Запуск демо з моками:
     python -m module_1_agents.src.orchestrator

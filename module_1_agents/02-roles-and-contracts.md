@@ -41,7 +41,7 @@ schemas формують контракти між ними.
 > таблицею політики повертає Underwriter, а агентів Pricing і Compliance
 > у коді ще немає: Pricing винесете в окрему роль у вправі з
 > [04-orchestrator.md](./04-orchestrator.md), Contract — у
-> [05-exercise.md](./05-exercise.md).
+> [06-exercise.md](./06-exercise.md).
 
 **Над ними — Orchestrator.** Не agent у строгому сенсі, а state machine,
 що володіє станом заявки. Routing — або deterministic switch (preferred

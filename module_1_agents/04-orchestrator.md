@@ -242,4 +242,4 @@ Final: decision=approve rate_apr=18.5
 
 ## Next
 
-[05-exercise.md](./05-exercise.md) · ваша фінальна лаба для W1.
+[05-codemie.md](./05-codemie.md) · демо на платформі (run-sheet фасилітатора).

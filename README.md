@@ -74,7 +74,8 @@ loan-copilot/
 │   ├── 02-roles-and-contracts.md
 │   ├── 03-first-agent.md
 │   ├── 04-orchestrator.md
-│   ├── 05-exercise.md
+│   ├── 05-codemie.md
+│   ├── 06-exercise.md
 │   └── src/
 ├── module_2_grounding/
 │   ├── README.md

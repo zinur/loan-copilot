@@ -328,3 +328,7 @@ workflow з `loan_copilot_workflow.yaml.alt-sequential`: той самий flow,
 LangGraph supervisor (під капотом):
 https://langchain-ai.github.io/langgraph/tutorials/multi_agent/agent_supervisor/
 (звірте актуальність посилань перед використанням).
+
+## Next
+
+[06-exercise.md](./06-exercise.md) · ваша фінальна лаба для W1.
